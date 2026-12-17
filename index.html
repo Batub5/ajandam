@@ -66,8 +66,9 @@
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Plan Ekle</span>
         </button>
-        <button id="btn-open-sync" type="button" title="Yedek & GitHub Rehberi" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-          <i data-lucide="github" class="w-4 h-4"></i>
+        <button id="btn-open-sync" type="button" title="Bulut Senkron & GitHub" class="relative p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+          <i data-lucide="cloud" class="w-4 h-4"></i>
+          <span id="sync-status-dot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-white dark:border-slate-900"></span>
         </button>
         <button id="btn-toggle-theme" type="button" title="Tema Değiştir" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
           <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
@@ -491,13 +492,53 @@
       <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
           <i data-lucide="github" class="w-5 h-5 text-slate-800 dark:text-white"></i>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">GitHub Yayınlama & Yedekleme</h3>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Bulut Senkron & Yedekleme</h3>
         </div>
         <button id="btn-close-sync-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <div class="p-5 space-y-5 overflow-y-auto text-sm">
+        <!-- Cloud Sync via Private GitHub Gist -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="cloud" class="w-4 h-4 text-blue-500"></i>
+              Tüm Cihazlarda Eşitleme (Gizli Gist)
+            </h4>
+            <span id="sync-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">Yerel</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Farklı telefon/bilgisayar veya tarayıcıdan girdiğinde verilerin silinmemesi için kendi <strong>gizli GitHub Gist</strong> bulutuna bağla.
+            GitHub: <em>Settings → Developer settings → Tokens (classic)</em> kısmından sadece <strong>gist</strong> izni verip token al.
+          </p>
+          <div class="space-y-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">GitHub Token (ghp_...)</label>
+              <input id="sync-token-input" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Gist ID (İlk kurulumda boş bırak, otomatik oluşur)</label>
+              <input id="sync-gist-input" type="text" placeholder="Örn: a1b2c3d4e5f6... (2. cihazda buraya yapıştır)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+            </div>
+          </div>
+          <div id="sync-info-line" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-sync-connect" type="button" class="flex-1 min-w-[130px] py-2 px-3 rounded-xl bg-brand-700 hover:bg-brand-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs font-semibold transition">
+              Bağla & Eşitle
+            </button>
+            <button id="btn-sync-pull" type="button" class="py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">
+              Çek
+            </button>
+            <button id="btn-sync-push" type="button" class="py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">
+              Gönder
+            </button>
+            <button id="btn-sync-disconnect" type="button" class="hidden py-2 px-3 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold transition">
+              Kes
+            </button>
+          </div>
+        </div>
+
         <div class="space-y-2.5">
           <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">GitHub Pages ile Site Olarak Açma (3 Adım)</h4>
           <ol class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 list-decimal list-inside leading-relaxed">
@@ -664,8 +705,164 @@
       };
     }
 
+    const SYNC_CFG_KEY = 'batu_ajanda_sync_cfg';
+    let syncTimer = null;
+
+    function loadSyncCfg() {
+      try {
+        const raw = localStorage.getItem(SYNC_CFG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { token: '', gistId: '', lastSync: '' };
+    }
+
+    function saveSyncCfg(cfg) {
+      try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+
+    let syncCfg = loadSyncCfg();
+
+    function setSyncUI(status, message = '') {
+      const dot = document.getElementById('sync-status-dot');
+      const badge = document.getElementById('sync-status-badge');
+      const info = document.getElementById('sync-info-line');
+      const disc = document.getElementById('btn-sync-disconnect');
+      if (dot) {
+        dot.className = 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 ' + (
+          status === 'synced' ? 'bg-emerald-500' :
+          status === 'syncing' ? 'bg-blue-500 animate-pulse' :
+          status === 'error' ? 'bg-rose-500' : 'bg-amber-400'
+        );
+      }
+      if (badge) {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (
+          status === 'synced' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200' :
+          status === 'syncing' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200' :
+          status === 'error' ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200' :
+          'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200'
+        );
+        badge.textContent = status === 'synced' ? 'Eşitlendi' : status === 'syncing' ? 'Eşitleniyor...' : status === 'error' ? 'Hata' : 'Yerel';
+      }
+      if (info && message) info.textContent = message;
+      if (disc) disc.classList.toggle('hidden', !syncCfg.token || !syncCfg.gistId);
+    }
+
+    async function pushToGist(silent = false) {
+      if (!syncCfg.token || !syncCfg.gistId) return;
+      setSyncUI('syncing', 'Buluta kaydediliyor...');
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncCfg.gistId)}`, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Bearer ${syncCfg.token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            files: {
+              'ajandam-data.json': { content: JSON.stringify(state, null, 2) }
+            }
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        syncCfg.lastSync = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        saveSyncCfg(syncCfg);
+        setSyncUI('synced', `Son gönderim: ${syncCfg.lastSync}`);
+        if (!silent) showToast('Buluta kaydedildi');
+      } catch (err) {
+        setSyncUI('error', 'Gönderme hatası: Token veya Gist ID kontrol et.');
+        if (!silent) showToast('Buluta kaydedilemedi');
+      }
+    }
+
+    async function pullFromGist(silent = false) {
+      if (!syncCfg.token || !syncCfg.gistId) return false;
+      setSyncUI('syncing', 'Buluttan çekiliyor...');
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncCfg.gistId)}`, {
+          headers: {
+            'Authorization': `Bearer ${syncCfg.token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const file = data.files && data.files['ajandam-data.json'];
+        if (!file || !file.content) throw new Error('Veri dosyası bulunamadı');
+        const parsed = JSON.parse(file.content);
+        if (!Array.isArray(parsed.schedule) || !Array.isArray(parsed.tasks)) throw new Error('Geçersiz format');
+        state = {
+          schedule: parsed.schedule,
+          tasks: parsed.tasks,
+          completedByDate: parsed.completedByDate || {},
+          notes: typeof parsed.notes === 'string' ? parsed.notes : '',
+          theme: parsed.theme === 'dark' ? 'dark' : state.theme
+        };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        applyTheme();
+        renderAll();
+        syncCfg.lastSync = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        saveSyncCfg(syncCfg);
+        setSyncUI('synced', `Son eşitleme: ${syncCfg.lastSync}`);
+        if (!silent) showToast('Buluttan güncel veriler alındı');
+        return true;
+      } catch (err) {
+        setSyncUI('error', 'Çekme hatası: Token veya Gist ID kontrol et.');
+        if (!silent) showToast('Buluttan veri alınamadı');
+        return false;
+      }
+    }
+
+    async function connectGist() {
+      const token = document.getElementById('sync-token-input').value.trim();
+      const gistId = document.getElementById('sync-gist-input').value.trim();
+      if (!token) {
+        showToast('Önce GitHub token yapıştır');
+        return;
+      }
+      if (gistId) {
+        syncCfg = { token, gistId, lastSync: '' };
+        saveSyncCfg(syncCfg);
+        const ok = await pullFromGist(false);
+        if (ok) showToast('Cihaz eşitlendi!');
+      } else {
+        setSyncUI('syncing', 'Yeni gizli Gist oluşturuluyor...');
+        try {
+          const res = await fetch('https://api.github.com/gists', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              description: 'Ajandam kişisel bulut yedeği',
+              public: false,
+              files: {
+                'ajandam-data.json': { content: JSON.stringify(state, null, 2) }
+              }
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const created = await res.json();
+          syncCfg = { token, gistId: created.id, lastSync: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) };
+          saveSyncCfg(syncCfg);
+          document.getElementById('sync-gist-input').value = created.id;
+          setSyncUI('synced', `Hazır! Diğer cihazlar için Gist ID kaydedildi.`);
+          showToast('Gizli bulut yedeği oluşturuldu');
+        } catch (err) {
+          setSyncUI('error', 'Gist oluşturulamadı. Token\'da "gist" izni olduğundan emin ol.');
+          showToast('Bağlantı hatası');
+        }
+      }
+    }
+
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (syncCfg.token && syncCfg.gistId) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => pushToGist(true), 1200);
+      }
     }
 
     const todayKey = toDateKey(new Date());
@@ -1100,8 +1297,16 @@
 
     function openSyncModal() {
       document.getElementById('reset-confirm-box').classList.add('hidden');
+      document.getElementById('sync-token-input').value = syncCfg.token || '';
+      document.getElementById('sync-gist-input').value = syncCfg.gistId || '';
+      if (syncCfg.token && syncCfg.gistId) {
+        setSyncUI('synced', syncCfg.lastSync ? `Son eşitleme: ${syncCfg.lastSync}` : 'Gizli Gist bağlı.');
+      } else {
+        setSyncUI('local', 'Şu an sadece bu tarayıcıya kaydediliyor.');
+      }
       document.getElementById('modal-sync').classList.remove('hidden');
       document.getElementById('modal-sync').classList.add('flex');
+      if (window.lucide) lucide.createIcons();
     }
 
     function closeSyncModal() {
@@ -1122,6 +1327,23 @@
       document.getElementById('btn-open-quick-plan').addEventListener('click', () => openPlanModal(null, currentTab === 'calendar' ? calSelectedDate : todayKey));
       document.getElementById('btn-cal-add-for-day').addEventListener('click', () => openPlanModal(null, calSelectedDate));
       document.getElementById('btn-open-sync').addEventListener('click', openSyncModal);
+      document.getElementById('btn-sync-connect').addEventListener('click', connectGist);
+      document.getElementById('btn-sync-pull').addEventListener('click', () => pullFromGist(false));
+      document.getElementById('btn-sync-push').addEventListener('click', () => pushToGist(false));
+      document.getElementById('btn-sync-disconnect').addEventListener('click', () => {
+        syncCfg = { token: '', gistId: '', lastSync: '' };
+        saveSyncCfg(syncCfg);
+        document.getElementById('sync-token-input').value = '';
+        document.getElementById('sync-gist-input').value = '';
+        setSyncUI('local', 'Bulut bağlantısı kesildi. Yerel modda.');
+        showToast('Bulut bağlantısı kesildi');
+      });
+      if (syncCfg.token && syncCfg.gistId) {
+        setSyncUI('syncing', 'Buluttan eşitleniyor...');
+        pullFromGist(true);
+      } else {
+        setSyncUI('local', 'Şu an sadece bu tarayıcıya kaydediliyor.');
+      }
       document.getElementById('btn-toggle-theme').addEventListener('click', () => {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         saveState();
