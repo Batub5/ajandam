@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajandam — Takvim, İÜC, PoliMi & Spor</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#0f2b5c',
+              800: '#0c2249',
+              900: '#081833',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body { overflow-x: hidden; }
+    .fade-in { animation: fadeIn 0.16s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="checkbox"]:checked + label .check-box {
+      background-color: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans min-h-screen antialiased transition-colors duration-200">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-brand-700 dark:bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">Ajandam</h1>
+          <p id="header-date" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">İÜC · PoliMi CEnT-S · Spor · Okuma</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-open-quick-plan" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Plan Ekle</span>
+        </button>
+        <button id="btn-open-sync" type="button" title="Yedek & GitHub Rehberi" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+          <i data-lucide="github" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-toggle-theme" type="button" title="Tema Değiştir" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+          <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar border-t border-slate-100 dark:border-slate-800/80">
+      <button type="button" data-tab="today" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition flex items-center gap-1.5">
+        <i data-lucide="sun" class="w-4 h-4"></i>
+        Bugün
+      </button>
+      <button type="button" data-tab="calendar" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition flex items-center gap-1.5">
+        <i data-lucide="calendar" class="w-4 h-4"></i>
+        Takvim
+      </button>
+      <button type="button" data-tab="week" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition flex items-center gap-1.5">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+        Haftalık
+      </button>
+      <button type="button" data-tab="tasks" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition flex items-center gap-1.5">
+        <i data-lucide="check-square" class="w-4 h-4"></i>
+        Görevler
+        <span id="badge-active-tasks" class="ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">0</span>
+      </button>
+      <button type="button" data-tab="notes" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition flex items-center gap-1.5">
+        <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+        Notlar
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+
+    <!-- Summary Metrics -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span>Bugün İlerleme</span>
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+        </div>
+        <div class="mt-1.5 flex items-baseline gap-1.5">
+          <span id="stat-today-done" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">0/0</span>
+          <span id="stat-today-pct" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">0%</span>
+        </div>
+        <div class="mt-2 h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="stat-today-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span>Haftalık CEnT-S</span>
+          <i data-lucide="graduation-cap" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+        </div>
+        <div id="stat-tests-total" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">41 Test</div>
+        <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">~615 soru · Toplam 243 test</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span>Haftalık Spor</span>
+          <i data-lucide="dumbbell" class="w-4 h-4 text-amber-500"></i>
+        </div>
+        <div id="stat-sport-hours" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">3.0 sa</div>
+        <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Pzt · Cum · Paz</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span>CEnT-S Sınavı</span>
+          <i data-lucide="flag" class="w-4 h-4 text-rose-500"></i>
+        </div>
+        <div id="stat-exam-countdown" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">-</div>
+        <p id="stat-test-end" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">12 Oca 2027 · Bitim: 5 Oca</p>
+      </div>
+    </section>
+
+    <!-- VIEW: TODAY -->
+    <section id="view-today" class="fade-in space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Today Schedule Column -->
+        <div class="lg:col-span-2 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 id="today-heading" class="text-lg font-bold text-slate-900 dark:text-white">Bugünün Akışı</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Program blokların ve bugüne özel planların.</p>
+            </div>
+            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar" id="today-day-pills"></div>
+          </div>
+
+          <div id="today-dated-events" class="space-y-2.5"></div>
+          <div id="today-blocks-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Upcoming Plans Sidebar -->
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="bell-ring" class="w-4 h-4 text-blue-500"></i>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Yaklaşan Planlar</h3>
+              </div>
+              <button type="button" data-go-tab="calendar" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Takvimi Aç</button>
+            </div>
+            <div id="today-upcoming-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center gap-2 mb-3">
+              <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">İleri Tarihe Hızlı Plan</h3>
+            </div>
+            <form id="quick-plan-form" class="space-y-2.5">
+              <input id="quick-plan-title" type="text" placeholder="Örn: Vize teslimi, randevu, deneme..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" required>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="quick-plan-date" type="date" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" required>
+                <input id="quick-plan-time" type="time" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-sm font-semibold transition">
+                Tarihe Kaydet
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: CALENDAR (MONTHLY PLANNER) -->
+    <section id="view-calendar" class="hidden fade-in space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Monthly Grid -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h2 id="cal-month-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Aralık 2026</h2>
+            <div class="flex items-center gap-1.5">
+              <button id="cal-prev" type="button" title="Önceki Ay" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button id="cal-today" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                Bugün
+              </button>
+              <button id="cal-next" type="button" title="Sonraki Ay" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 uppercase mb-2">
+            <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div>Cmt</div><div>Paz</div>
+          </div>
+          <div id="cal-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span> Plan / Not</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Önemli / Sınav</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Tamamlandı</span>
+          </div>
+        </div>
+
+        <!-- Selected Day Panel -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 id="cal-selected-heading" class="text-base font-bold text-slate-900 dark:text-white">17 Aralık 2026, Perşembe</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Bu güne özel planların ve eklediğin notlar.</p>
+              </div>
+              <button id="btn-cal-add-for-day" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 dark:bg-blue-600 text-white text-xs font-semibold shrink-0">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Ekle
+              </button>
+            </div>
+
+            <div id="cal-day-events" class="space-y-2.5"></div>
+
+            <!-- Inline Quick Add for Selected Date -->
+            <form id="cal-day-add-form" class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+              <input id="cal-day-event-title" type="text" placeholder="Bu güne plan veya hatırlatma yaz..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" required>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="cal-day-event-time" type="time" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+                <select id="cal-day-event-priority" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+                  <option value="Orta">Normal / Orta</option>
+                  <option value="Yüksek">Önemli / Yüksek</option>
+                </select>
+              </div>
+              <input id="cal-day-event-note" type="text" placeholder="Kısa not / konum (isteğe bağlı)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+              <button type="submit" class="w-full py-2 rounded-xl bg-brand-700 hover:bg-brand-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition">
+                Seçili Güne Kaydet
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2.5">O Günkü Sabit Rutinin (<span id="cal-selected-weekday">Perşembe</span>)</h4>
+            <div id="cal-day-routine" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: WEEK -->
+    <section id="view-week" class="hidden fade-in space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Haftalık Sabit Program</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Güncel programından (<code class="text-xs">index-v2.html</code>) aktarıldı. Düzenlemek için bloğa tıkla.</p>
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="week-filter-chips"></div>
+      </div>
+
+      <div id="week-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- VIEW: TASKS -->
+    <section id="view-tasks" class="hidden fade-in space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Tüm Planlar & Görevler</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Tarihli veya tarihsiz tüm hedeflerini ve hatırlatmalarını buradan yönet.</p>
+        </div>
+        <div class="flex items-center gap-1.5" id="task-filter-chips">
+          <button type="button" data-task-filter="all" class="task-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Tümü</button>
+          <button type="button" data-task-filter="active" class="task-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Aktif</button>
+          <button type="button" data-task-filter="done" class="task-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Tamamlanan</button>
+        </div>
+      </div>
+
+      <!-- Add Task Form -->
+      <form id="tasks-add-form" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+        <input id="task-title-input" type="text" placeholder="Yeni görev, sınav veya gelecek planı..." class="sm:col-span-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" required>
+        <input id="task-date-input" type="date" class="sm:col-span-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+        <input id="task-time-input" type="time" class="sm:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+        <select id="task-priority-input" class="sm:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-1.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+          <option value="Orta">Orta</option>
+          <option value="Yüksek">Önemli</option>
+        </select>
+        <button type="submit" class="sm:col-span-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-sm font-semibold flex items-center justify-center transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+        </button>
+      </form>
+
+      <div id="tasks-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- VIEW: NOTES -->
+    <section id="view-notes" class="hidden fade-in space-y-5">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Kişisel Notlar</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Yazdıkların bu cihazda otomatik olarak kaydedilir.</p>
+          </div>
+          <span id="note-save-status" class="text-xs font-medium text-emerald-600 dark:text-emerald-400">Kaydedildi</span>
+        </div>
+        <textarea id="notes-textarea" rows="8" placeholder="Haftalık hedefler, yanlış defteri özetleri, Torino bavul listesi..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 p-3.5 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500/40 resize-y"></textarea>
+      </div>
+
+      <!-- Strategic Tips from index-v2.html -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center gap-2 mb-3.5">
+          <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500"></i>
+          <h3 class="text-sm font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200">Stratejik Uyarılar & İpuçları (index-v2)</h3>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+            <strong class="text-slate-900 dark:text-white block mb-1">243 Test Tamamlama Takvimi</strong>
+            <span class="text-slate-600 dark:text-slate-300">Haftalık <strong>18 Math + 8 Fizik + 15 Logic = 41 test</strong> temposuyla 6 haftada (5 Ocak) 246 testlik kapasiteye ulaşılır.</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+            <strong class="text-slate-900 dark:text-white block mb-1">5 - 12 Ocak Son Hafta</strong>
+            <span class="text-slate-600 dark:text-slate-300">Tüm soru havuzu 5 Ocak'ta bittiği için son 1 hafta sadece tam süreli CISIA denemeleri ve yanlış defteri tekrarına ayrılır.</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+            <strong class="text-slate-900 dark:text-white block mb-1">Çarşamba Hafifletmesi</strong>
+            <span class="text-slate-600 dark:text-slate-300">Sabah 08:30 başlayan okul ve 21:30 İÜC tekrarı sebebiyle Çarşamba sadece 3 hafif Logic testine çekildi; 2 Fizik testi Perşembe akşamına aktarıldı.</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+            <strong class="text-slate-900 dark:text-white block mb-1">4.00 Ortalama Blokları</strong>
+            <span class="text-slate-600 dark:text-slate-300">Pzt-Çar-Cum 21:30 tekrarları ve spor düzeni bozulmadan korundu; IELTS blokları tamamen CEnT-S havuzuna aktarıldı.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: Quick Plan / Event Add -->
+  <div id="modal-plan" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="modal-plan-heading" class="text-base font-bold text-slate-900 dark:text-white">Tarihli Plan Ekle</h3>
+        <button id="btn-close-plan-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="modal-plan-form" class="p-5 space-y-3.5">
+        <input type="hidden" id="mp-id">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Başlık</label>
+          <input id="mp-title" type="text" placeholder="Örn: Doktor randevusu / Proje teslimi" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" required>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tarih</label>
+            <input id="mp-date" type="date" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Saat (İsteğe Bağlı)</label>
+            <input id="mp-time" type="time" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Önem</label>
+            <select id="mp-priority" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+              <option value="Orta">Normal / Orta</option>
+              <option value="Yüksek">Önemli / Yüksek</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Not / Konum</label>
+            <input id="mp-note" type="text" placeholder="Örn: Online / Fakülte" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+          </div>
+        </div>
+        <div class="pt-2 flex items-center justify-between gap-2">
+          <button id="btn-delete-plan" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50 transition">
+            Sil
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="btn-cancel-plan" type="button" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+              İptal
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs font-semibold">
+              Kaydet
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Weekly Schedule Block -->
+  <div id="modal-block" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="modal-block-title" class="text-base font-bold text-slate-900 dark:text-white">Program Bloğu Ekle</h3>
+        <button id="btn-close-block-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="block-form" class="p-5 space-y-3.5">
+        <input type="hidden" id="block-id">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Gün</label>
+            <select id="block-day" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+              <option value="Pazartesi">Pazartesi</option>
+              <option value="Salı">Salı</option>
+              <option value="Çarşamba">Çarşamba</option>
+              <option value="Perşembe">Perşembe</option>
+              <option value="Cuma">Cuma</option>
+              <option value="Cumartesi">Cumartesi</option>
+              <option value="Pazar">Pazar</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kategori</label>
+            <select id="block-category" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+              <option value="İÜC">İÜC</option>
+              <option value="PoliMi">PoliMi</option>
+              <option value="Spor">Spor</option>
+              <option value="Okuma">Okuma</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Saat</label>
+            <input id="block-time" type="text" placeholder="14:00 - 16:00" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-sm" required>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Süre (sa)</label>
+            <input id="block-duration" type="number" step="0.25" min="0" max="12" placeholder="2" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Test Sayısı</label>
+            <input id="block-tests" type="number" step="1" min="0" max="30" placeholder="0" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-sm">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Başlık</label>
+          <input id="block-title" type="text" placeholder="Örn: CEnT-S Matematik Testi" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" required>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Detay (İsteğe Bağlı)</label>
+          <input id="block-detail" type="text" placeholder="Örn: 3 Matematik + 3 Logic Testi" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+        </div>
+        <div class="pt-2 flex items-center justify-between gap-2">
+          <button id="btn-delete-block" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50 transition">
+            Sil
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="btn-cancel-block" type="button" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+              İptal
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs font-semibold">
+              Kaydet
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GitHub Pages & Backup -->
+  <div id="modal-sync" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-xl overflow-hidden fade-in max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="github" class="w-5 h-5 text-slate-800 dark:text-white"></i>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">GitHub Yayınlama & Yedekleme</h3>
+        </div>
+        <button id="btn-close-sync-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-5 overflow-y-auto text-sm">
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">GitHub Pages ile Site Olarak Açma (3 Adım)</h4>
+          <ol class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 list-decimal list-inside leading-relaxed">
+            <li>GitHub'da yeni bir <strong>Public</strong> depo (ör. <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">ajandam</code>) oluştur.</li>
+            <li>İndirdiğin bu dosyanın adını <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">index.html</code> yapıp depoya yükle (<strong>Add file → Upload files</strong>).</li>
+            <li><strong>Settings → Pages</strong> bölümünde <em>Branch</em> olarak <strong>main</strong> ve <strong>/ (root)</strong> seçip kaydet. 1-2 dakika içinde <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">kullaniciadin.github.io/ajandam</code> adresinden her yerden girebilirsin.</li>
+          </ol>
+        </div>
+
+        <div class="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Veri Yedekleme & Taşıma</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400">İleri tarihlere eklediğin planlar, tikler ve notlar tarayıcında otomatik saklanır. Telefon/bilgisayar arası taşımak için JSON yedeği kullanabilirsin.</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btn-export-json" type="button" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Yedek İndir (.json)
+            </button>
+            <label class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              Yedek Yükle
+              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden">
+            </label>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-100 dark:border-slate-800 pt-4 flex items-center justify-between">
+          <span class="text-xs text-slate-500 dark:text-slate-400">İlk programa dönmek istersen:</span>
+          <button id="btn-request-reset" type="button" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">
+            Varsayılana Sıfırla
+          </button>
+        </div>
+        <div id="reset-confirm-box" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-rose-800 dark:text-rose-200">Tüm veriler silinip ilk program yüklensin mi?</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-cancel-reset" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">Hayır</button>
+            <button id="btn-confirm-reset" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-600 text-white">Evet, Sıfırla</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-lg transition-all"></div>
+
+  <script>
+    const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+    const DAY_SHORT = { 'Pazartesi': 'Pzt', 'Salı': 'Sal', 'Çarşamba': 'Çar', 'Perşembe': 'Per', 'Cuma': 'Cum', 'Cumartesi': 'Cmt', 'Pazar': 'Paz' };
+    const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    const STORAGE_KEY = 'batu_ajanda_v2';
+
+    const DEFAULT_SCHEDULE = [
+      // Pazartesi
+      { id: 'v2-pzt-1', day: 'Pazartesi', time: '08:30 - 08:50', category: 'Okuma', title: 'Kitap Okuma (15-20 dk)', detail: 'Sabah Kahvesi / Ulaşım', duration: 0.33, tests: 0 },
+      { id: 'v2-pzt-2', day: 'Pazartesi', time: '09:25 - 13:55', category: 'İÜC', title: 'Fizik I (Uygulama) & Matematik I (Teorik)', detail: 'İÜC Ders Bloğu', duration: 4.5, tests: 0 },
+      { id: 'v2-pzt-3', day: 'Pazartesi', time: '15:00 - 16:00', category: 'Spor', title: 'Ağırlık / Kuvvet Çalışması', detail: '1 Saat Spor', duration: 1.0, tests: 0 },
+      { id: 'v2-pzt-4', day: 'Pazartesi', time: '16:30 - 19:00', category: 'PoliMi', title: 'Karma Blok (6 Test)', detail: '3 Matematik Testi · 3 Logic Testi', duration: 2.5, tests: 6 },
+      { id: 'v2-pzt-5', day: 'Pazartesi', time: '21:30 - 22:30', category: 'İÜC', title: 'Günlük Ders Tekrarı', detail: '4.00 Ortalama Hedefi', duration: 1.0, tests: 0 },
+      { id: 'v2-pzt-6', day: 'Pazartesi', time: '22:45 - 23:05', category: 'Okuma', title: 'Kitap Okuma (15-20 dk)', detail: 'Gece Kapanışı', duration: 0.33, tests: 0 },
+
+      // Salı
+      { id: 'v2-sal-1', day: 'Salı', time: '09:30 - 09:50', category: 'Okuma', title: 'Kitap Okuma (15-20 dk)', detail: 'Ders Öncesi', duration: 0.33, tests: 0 },
+      { id: 'v2-sal-2', day: 'Salı', time: '10:20 - 13:00', category: 'İÜC', title: 'İnşaat Müh. Giriş', detail: 'İÜC Ders Bloğu', duration: 2.67, tests: 0 },
+      { id: 'v2-sal-3', day: 'Salı', time: '14:30 - 17:30', category: 'PoliMi', title: 'Sayısal Blok (7 Test)', detail: '4 Matematik Testi · 3 Fizik Testi', duration: 3.0, tests: 7 },
+      { id: 'v2-sal-4', day: 'Salı', time: '18:00 - 18:20', category: 'Okuma', title: 'Kitap Okuma (15-20 dk)', detail: 'Çalışma Sonrası Mola', duration: 0.33, tests: 0 },
+      { id: 'v2-sal-5', day: 'Salı', time: '22:30 - 22:50', category: 'Okuma', title: 'Kitap Okuma (15-20 dk)', detail: 'Gece Kapanışı', duration: 0.33, tests: 0 },
+
+      // Çarşamba
+      { id: 'v2-car-1', day: 'Çarşamba', time: '08:30 - 16:40', category: 'İÜC', title: 'Genel Kimya & Fizik I (Teorik)', detail: 'İÜC Ders Bloğu', duration: 8.17, tests: 0 },
+      { id: 'v2-car-2', day: 'Çarşamba', time: '12:30 - 12:50', category: 'Okuma', title: 'Kitap Okuma (15-20 dk)', detail: 'Öğle Molası', duration: 0.33, tests: 0 },
+      { id: 'v2-car-3', day: 'Çarşamba', time: '18:30 - 20:00', category: 'PoliMi', title: 'Hafif Blok (3 Test)', detail: '3 Logic Testi (Yoğun okul arası hafif akış)', duration: 1.5, tests: 3 },
+      { id: 'v2-car-4', day: 'Çarşamba', time: '21:30 - 22:30', category: 'İÜC', title: 'Haftalık Ders Tekrarı', detail: '4.00 Ortalama Hedefi', duration: 1.0, tests: 0 },
+      { id: 'v2-car-5', day: 'Çarşamba', time: '22:45 - 23:05', category: 'Okuma', title: 'Kitap Okuma (15-20 dk)', detail: 'Gece Kapanışı', duration: 0.33, tests: 0 },
+
+      // Perşembe
+      { id: 'v2-per-1', day: 'Perşembe', time: '10:00 - 10:20', category: 'Okuma', title: 'Kitap Okuma (15-20 dk)', detail: 'Ulaşım / Mola', duration: 0.33, tests: 0 },
+      { id: 'v2-per-2', day: 'Perşembe', time: '11:15 - 17:35', category: 'İÜC', title: 'Matematik I & Bilgisayar & Programlama', detail: 'İÜC Ders Bloğu', duration: 6.33, tests: 0 },
+      { id: 'v2-per-3', day: 'Perşembe', time: '19:00 - 21:00', category: 'PoliMi', title: 'Mantık & Fizik (5 Test)', detail: '3 Logic Testi · 2 Fizik Testi', duration: 2.0, tests: 5 },
+      { id: 'v2-per-4', day: 'Perşembe', time: '21:30 - 21:50', category: 'Okuma', title: 'Kitap Okuma (15-20 dk)', detail: 'Gece Kapanışı', duration: 0.33, tests: 0 },
+
+      // Cuma
+      { id: 'v2-cum-1', day: 'Cuma', time: '09:30 - 09:50', category: 'Okuma', title: 'Kitap Okuma (15-20 dk)', detail: 'Spor Öncesi', duration: 0.33, tests: 0 },
+      { id: 'v2-cum-2', day: 'Cuma', time: '11:00 - 12:00', category: 'Spor', title: 'Ağırlık / Kuvvet Çalışması', detail: '1 Saat Spor', duration: 1.0, tests: 0 },
+      { id: 'v2-cum-3', day: 'Cuma', time: '14:00 - 15:45', category: 'İÜC', title: 'İş Sağlığı ve Güvenliği I', detail: 'İÜC Ders Bloğu', duration: 1.75, tests: 0 },
+      { id: 'v2-cum-4', day: 'Cuma', time: '16:30 - 19:00', category: 'PoliMi', title: 'Karma Blok (6 Test)', detail: '3 Matematik Testi · 3 Logic Testi', duration: 2.5, tests: 6 },
+      { id: 'v2-cum-5', day: 'Cuma', time: '21:30 - 22:30', category: 'İÜC', title: 'Haftalık Ders Tekrarı', detail: '4.00 Ortalama Hedefi', duration: 1.0, tests: 0 },
+      { id: 'v2-cum-6', day: 'Cuma', time: '22:45 - 23:05', category: 'Okuma', title: 'Kitap Okuma (15-20 dk)', detail: 'Gece Kapanışı', duration: 0.33, tests: 0 },
+
+      // Cumartesi
+      { id: 'v2-cmt-1', day: 'Cumartesi', time: '10:00 - 13:30', category: 'PoliMi', title: 'Ana Yükleme (9 Test)', detail: '5 Matematik · 2 Fizik · 2 Logic Testi', duration: 3.5, tests: 9 },
+      { id: 'v2-cmt-2', day: 'Cumartesi', time: '14:00 - 14:20', category: 'Okuma', title: 'Kitap Okuma (15-20 dk)', detail: 'Etüt Sonrası Mola', duration: 0.33, tests: 0 },
+      { id: 'v2-cmt-3', day: 'Cumartesi', time: '21:00 - 21:20', category: 'Okuma', title: 'Kitap Okuma (15-20 dk)', detail: 'Akşam Seansı', duration: 0.33, tests: 0 },
+
+      // Pazar
+      { id: 'v2-paz-1', day: 'Pazar', time: '10:30 - 10:50', category: 'Okuma', title: 'Kitap Okuma (15-20 dk)', detail: 'Sabah Keyfi', duration: 0.33, tests: 0 },
+      { id: 'v2-paz-2', day: 'Pazar', time: '11:30 - 13:30', category: 'PoliMi', title: 'Kapanış & Analiz (5 Test)', detail: '3 Matematik + 1 Fizik + 1 Logic', duration: 2.0, tests: 5 },
+      { id: 'v2-paz-3', day: 'Pazar', time: '14:00 - 14:45', category: 'PoliMi', title: 'Haftalık Yanlış Analizi & Tampon', detail: 'Eksik konu & tekrar bloğu', duration: 0.75, tests: 0 },
+      { id: 'v2-paz-4', day: 'Pazar', time: '17:00 - 18:00', category: 'Spor', title: 'Ağırlık / Kardiyo Çalışması', detail: '1 Saat Spor (Akşamüstü)', duration: 1.0, tests: 0 },
+      { id: 'v2-paz-5', day: 'Pazar', time: '22:00 - 22:20', category: 'Okuma', title: 'Kitap Okuma (15-20 dk)', detail: 'Gece Kapanışı', duration: 0.33, tests: 0 }
+    ];
+
+    const DEFAULT_TASKS = [
+      { id: 'ev-test-end', title: 'CEnT-S Test Havuzu Bitimi (243 Test Tamamlama)', date: '2027-01-05', time: '', priority: 'Yüksek', note: '5-12 Ocak arası sadece tam süreli CISIA denemeleri ve yanlış defteri', done: false },
+      { id: 'ev-torino', title: "Stay at Porta Susa'nın Büyüleyici Cenneti (Torino)", date: '2027-01-11', time: '', priority: 'Yüksek', note: '11-14 Ocak 2027 · Via Cavalli Giovanni Carlo, 20, scala B, Torino', done: false },
+      { id: 'ev-cents', title: 'CEnT-S Sınavı (Politecnico di Milano)', date: '2027-01-12', time: '', priority: 'Yüksek', note: 'Hedef sınav günü!', done: false }
+    ];
+
+    const CATEGORY_STYLES = {
+      'İÜC': { badge: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200', border: 'border-l-blue-500' },
+      'PoliMi': { badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200', border: 'border-l-emerald-500' },
+      'Spor': { badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200', border: 'border-l-amber-500' },
+      'Okuma': { badge: 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200', border: 'border-l-purple-500' }
+    };
+
+    function toDateKey(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getTurkishDayName(date = new Date()) {
+      return ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][date.getDay()];
+    }
+
+    function formatTurkishDate(date = new Date()) {
+      return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}, ${getTurkishDayName(date)}`;
+    }
+
+    function formatShortDate(key) {
+      if (!key) return '';
+      const d = parseDateKey(key);
+      return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            schedule: Array.isArray(parsed.schedule) ? parsed.schedule : DEFAULT_SCHEDULE.map(b => ({ ...b })),
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : DEFAULT_TASKS.map(t => ({ ...t })),
+            completedByDate: parsed.completedByDate || {},
+            notes: typeof parsed.notes === 'string' ? parsed.notes : '',
+            theme: parsed.theme === 'dark' ? 'dark' : 'light'
+          };
+        }
+      } catch (e) {}
+      return {
+        schedule: DEFAULT_SCHEDULE.map(b => ({ ...b })),
+        tasks: DEFAULT_TASKS.map(t => ({ ...t })),
+        completedByDate: {},
+        notes: '',
+        theme: 'light'
+      };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    const todayKey = toDateKey(new Date());
+    let state = loadState();
+    let currentTab = 'today';
+    let selectedRoutineDay = getTurkishDayName();
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let calSelectedDate = todayKey;
+    let weekCategoryFilter = 'Tümü';
+    let taskFilter = 'all';
+    let toastTimer = null;
+    let noteSaveTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (state.theme === 'dark') {
+        html.classList.add('dark');
+        icon.setAttribute('data-lucide', 'sun');
+      } else {
+        html.classList.remove('dark');
+        icon.setAttribute('data-lucide', 'moon');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function getDayCompletionMap(dateKeyStr, dayName) {
+      const k = dateKeyStr + ':' + dayName;
+      if (!state.completedByDate[k]) state.completedByDate[k] = {};
+      return state.completedByDate[k];
+    }
+
+    function updateStats() {
+      const todayBlocks = state.schedule.filter(b => b.day === selectedRoutineDay);
+      const compMap = getDayCompletionMap(todayKey, selectedRoutineDay);
+      const doneCount = todayBlocks.filter(b => Boolean(compMap[b.id])).length;
+      const totalCount = todayBlocks.length;
+      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+      document.getElementById('stat-today-done').textContent = `${doneCount}/${totalCount}`;
+      document.getElementById('stat-today-pct').textContent = `${pct}%`;
+      document.getElementById('stat-today-bar').style.width = `${pct}%`;
+
+      const totalTests = state.schedule.reduce((s, b) => s + (Number(b.tests) || 0), 0);
+      document.getElementById('stat-tests-total').textContent = `${totalTests} Test`;
+
+      const sportHours = state.schedule
+        .filter(b => b.category === 'Spor')
+        .reduce((s, b) => s + (Number(b.duration) || 0), 0);
+      document.getElementById('stat-sport-hours').textContent = `${sportHours.toFixed(1)} sa`;
+
+      const activeTasks = state.tasks.filter(t => !t.done).length;
+      document.getElementById('badge-active-tasks').textContent = activeTasks;
+
+      // CEnT-S Exam countdown (2027-01-12)
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const examDate = new Date(2027, 0, 12);
+      const diff = Math.ceil((examDate - todayStart) / 86400000);
+      const elExam = document.getElementById('stat-exam-countdown');
+      if (diff > 0) elExam.textContent = `${diff} gün`;
+      else if (diff === 0) elExam.textContent = 'Bugün!';
+      else elExam.textContent = 'Tamamlandı';
+    }
+
+    function renderDayPills() {
+      const actualToday = getTurkishDayName();
+      document.getElementById('today-day-pills').innerHTML = DAYS.map(day => {
+        const active = day === selectedRoutineDay;
+        const isToday = day === actualToday;
+        const cls = active
+          ? 'bg-brand-700 text-white dark:bg-blue-600 shadow-sm'
+          : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800';
+        return `<button type="button" data-select-day="${day}" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition whitespace-nowrap ${cls}">${DAY_SHORT[day]}${isToday ? '•' : ''}</button>`;
+      }).join('');
+    }
+
+    function renderToday() {
+      const actualToday = getTurkishDayName();
+      document.getElementById('today-heading').textContent = selectedRoutineDay === actualToday ? `Bugün (${selectedRoutineDay})` : `${selectedRoutineDay} Programı`;
+      renderDayPills();
+
+      // Date-specific events for today (when viewing actual today)
+      const datedBox = document.getElementById('today-dated-events');
+      const todayEvents = selectedRoutineDay === actualToday ? state.tasks.filter(t => t.date === todayKey) : [];
+      if (todayEvents.length > 0) {
+        datedBox.innerHTML = todayEvents.map(t => `
+          <div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 rounded-2xl p-3 flex items-center gap-3">
+            <button type="button" data-toggle-task="${t.id}" class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${t.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-blue-400 bg-white dark:bg-slate-900'}">
+              ${t.done ? '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+            </button>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold uppercase text-blue-700 dark:text-blue-300">Bugüne Özel Plan</span>
+                ${t.time ? `<span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">${escapeHtml(t.time)}</span>` : ''}
+              </div>
+              <p class="text-sm font-bold text-slate-900 dark:text-white ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.title)}</p>
+            </div>
+            <button type="button" data-edit-plan="${t.id}" class="p-1.5 rounded-lg text-slate-400 hover:bg-white/70 dark:hover:bg-slate-800"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+          </div>`).join('');
+      } else {
+        datedBox.innerHTML = '';
+      }
+
+      // Weekly schedule blocks
+      const blocks = state.schedule.filter(b => b.day === selectedRoutineDay);
+      const compMap = getDayCompletionMap(todayKey, selectedRoutineDay);
+      document.getElementById('today-blocks-list').innerHTML = blocks.map(b => {
+        const checked = Boolean(compMap[b.id]);
+        const style = CATEGORY_STYLES[b.category] || CATEGORY_STYLES['Okuma'];
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 ${style.border} rounded-2xl p-3.5 shadow-sm flex items-start gap-3 transition ${checked ? 'opacity-60' : ''}">
+            <input id="chk-${b.id}" type="checkbox" class="hidden toggle-block-chk" data-block-id="${b.id}" ${checked ? 'checked' : ''}>
+            <label for="chk-${b.id}" class="cursor-pointer mt-0.5 shrink-0">
+              <span class="check-box w-5 h-5 rounded-md border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center transition">
+                ${checked ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+              </span>
+            </label>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide ${style.badge}">${escapeHtml(b.category)}</span>
+                <span class="text-xs font-bold text-slate-600 dark:text-slate-300">${escapeHtml(b.time)}</span>
+                ${b.tests > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">${b.tests} Test</span>` : ''}
+              </div>
+              <p class="mt-1 text-sm font-bold text-slate-900 dark:text-white ${checked ? 'line-through' : ''}">${escapeHtml(b.title)}</p>
+              ${b.detail ? `<p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">${escapeHtml(b.detail)}</p>` : ''}
+            </div>
+            <button type="button" data-edit-block="${b.id}" title="Düzenle" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+          </div>`;
+      }).join('');
+
+      // Upcoming dated plans
+      const upcoming = state.tasks
+        .filter(t => !t.done && t.date && t.date >= todayKey)
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''))
+        .slice(0, 6);
+
+      const upEl = document.getElementById('today-upcoming-list');
+      if (upcoming.length === 0) {
+        upEl.innerHTML = `<p class="text-xs text-slate-400">Yaklaşan tarihli plan yok.</p>`;
+      } else {
+        upEl.innerHTML = upcoming.map(t => {
+          const isHigh = t.priority === 'Yüksek';
+          return `
+            <button type="button" data-jump-date="${t.date}" class="w-full text-left p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-100 dark:border-slate-800 transition flex items-start gap-2.5">
+              <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${isHigh ? 'bg-rose-500' : 'bg-blue-500'}"></span>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(t.title)}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${formatShortDate(t.date)}${t.time ? ' · ' + escapeHtml(t.time) : ''}</p>
+              </div>
+            </button>`;
+        }).join('');
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCalendar() {
+      document.getElementById('cal-month-title').textContent = `${MONTHS[calMonth]} ${calYear}`;
+      const firstDay = new Date(calYear, calMonth, 1);
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      // Monday = 0, Sunday = 6
+      const startOffset = (firstDay.getDay() + 6) % 7;
+
+      const cells = [];
+      for (let i = 0; i < startOffset; i++) {
+        cells.push(`<div class="h-14 sm:h-16 rounded-xl bg-slate-50/40 dark:bg-slate-800/20"></div>`);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayEvents = state.tasks.filter(t => t.date === key);
+        const isToday = key === todayKey;
+        const isSelected = key === calSelectedDate;
+
+        const dots = dayEvents.slice(0, 4).map(ev => {
+          const color = ev.done ? 'bg-emerald-500' : (ev.priority === 'Yüksek' ? 'bg-rose-500' : 'bg-blue-500');
+          return `<span class="w-1.5 h-1.5 rounded-full ${color}"></span>`;
+        }).join('');
+
+        let btnCls = 'border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800';
+        if (isSelected) btnCls = 'border-2 border-brand-700 dark:border-blue-500 bg-blue-50/70 dark:bg-blue-950/40';
+        else if (isToday) btnCls = 'border border-blue-400 dark:border-blue-600 bg-white dark:bg-slate-900';
+
+        cells.push(`
+          <button type="button" data-cal-day="${key}" class="h-14 sm:h-16 rounded-xl p-1.5 flex flex-col items-center justify-between transition ${btnCls}">
+            <span class="text-xs sm:text-sm font-bold ${isToday ? 'text-blue-600 dark:text-blue-400' : 'text-slate-800 dark:text-slate-200'}">${day}</span>
+            <div class="flex items-center justify-center gap-0.5 flex-wrap min-h-[8px]">${dots}</div>
+          </button>`);
+      }
+
+      document.getElementById('cal-grid').innerHTML = cells.join('');
+
+      // Selected day detail panel
+      const selDateObj = parseDateKey(calSelectedDate);
+      const selWeekday = getTurkishDayName(selDateObj);
+      document.getElementById('cal-selected-heading').textContent = formatTurkishDate(selDateObj);
+      document.getElementById('cal-selected-weekday').textContent = selWeekday;
+
+      const selEvents = state.tasks.filter(t => t.date === calSelectedDate);
+      const evContainer = document.getElementById('cal-day-events');
+      if (selEvents.length === 0) {
+        evContainer.innerHTML = `<p class="text-xs text-slate-400 py-2">Bu tarih için henüz özel bir plan eklenmemiş. Aşağıdan hemen ekleyebilirsin.</p>`;
+      } else {
+        evContainer.innerHTML = selEvents.map(t => `
+          <div class="p-3 rounded-xl border ${t.priority === 'Yüksek' && !t.done ? 'border-rose-200 dark:border-rose-900/60 bg-rose-50/60 dark:bg-rose-950/30' : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50'} flex items-start gap-2.5">
+            <button type="button" data-toggle-task="${t.id}" class="mt-0.5 w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 ${t.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'}">
+              ${t.done ? '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+            </button>
+            <div class="flex-1 min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.title)}</p>
+              <div class="flex flex-wrap items-center gap-2 mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                ${t.time ? `<span class="font-semibold text-slate-700 dark:text-slate-300">${escapeHtml(t.time)}</span>` : ''}
+                ${t.note ? `<span>${escapeHtml(t.note)}</span>` : ''}
+              </div>
+            </div>
+            <button type="button" data-edit-plan="${t.id}" class="p-1 rounded-lg text-slate-400 hover:bg-white dark:hover:bg-slate-800"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+          </div>`).join('');
+      }
+
+      // Show fixed routine preview for that weekday
+      const dayRoutine = state.schedule.filter(b => b.day === selWeekday);
+      document.getElementById('cal-day-routine').innerHTML = dayRoutine.map(b => {
+        const style = CATEGORY_STYLES[b.category] || CATEGORY_STYLES['Okuma'];
+        return `
+          <div class="flex items-center justify-between gap-2 text-xs py-1 border-b border-slate-100 dark:border-slate-800/60 last:border-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 ${style.badge}">${escapeHtml(b.category)}</span>
+              <span class="truncate text-slate-700 dark:text-slate-300 font-medium">${escapeHtml(b.title)}</span>
+            </div>
+            <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(b.time)}</span>
+          </div>`;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderWeek() {
+      const cats = ['Tümü', 'İÜC', 'PoliMi', 'Spor', 'Okuma'];
+      document.getElementById('week-filter-chips').innerHTML = cats.map(c => {
+        const active = c === weekCategoryFilter;
+        const cls = active
+          ? 'bg-brand-700 text-white dark:bg-blue-600'
+          : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800';
+        return `<button type="button" data-week-cat="${c}" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${cls}">${c}</button>`;
+      }).join('');
+
+      const actualToday = getTurkishDayName();
+      document.getElementById('week-grid').innerHTML = DAYS.map(day => {
+        const blocks = state.schedule.filter(b => b.day === day && (weekCategoryFilter === 'Tümü' || b.category === weekCategoryFilter));
+        const isToday = day === actualToday;
+        const dayTests = blocks.reduce((s, b) => s + (Number(b.tests) || 0), 0);
+        return `
+          <div class="bg-white dark:bg-slate-900 border ${isToday ? 'border-blue-400 dark:border-blue-600 ring-1 ring-blue-400/20' : 'border-slate-200 dark:border-slate-800'} rounded-2xl overflow-hidden shadow-sm flex flex-col">
+            <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/40">
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">${day}</h3>
+                ${isToday ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-200 text-[10px] font-bold">Bugün</span>' : ''}
+                ${dayTests > 0 ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">${dayTests} Test</span>` : ''}
+              </div>
+              <button type="button" data-quick-add-day="${day}" class="p-1 rounded-lg text-slate-400 hover:text-brand-700 dark:hover:text-blue-400 hover:bg-white dark:hover:bg-slate-800" title="${day} için blok ekle">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="p-3 space-y-2 flex-1">
+              ${blocks.length === 0 ? `<p class="text-xs text-slate-400 py-3 text-center">Eşleşen blok yok.</p>` : blocks.map(b => {
+                const style = CATEGORY_STYLES[b.category] || CATEGORY_STYLES['Okuma'];
+                return `
+                  <button type="button" data-edit-block="${b.id}" class="w-full text-left p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-100 dark:border-slate-800 border-l-4 ${style.border} transition">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${style.badge}">${escapeHtml(b.category)}</span>
+                      <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(b.time)}</span>
+                    </div>
+                    <p class="mt-1 text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(b.title)}</p>
+                    ${b.detail ? `<p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(b.detail)}</p>` : ''}
+                  </button>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderTasks() {
+      document.querySelectorAll('.task-filter-btn').forEach(btn => {
+        const active = btn.dataset.taskFilter === taskFilter;
+        btn.className = 'task-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ' + (active
+          ? 'bg-brand-700 text-white dark:bg-blue-600'
+          : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800');
+      });
+
+      let filtered = [...state.tasks].sort((a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        if (a.date && b.date) return a.date.localeCompare(b.date);
+        if (a.date) return -1;
+        if (b.date) return 1;
+        return 0;
+      });
+      if (taskFilter === 'active') filtered = filtered.filter(t => !t.done);
+      if (taskFilter === 'done') filtered = filtered.filter(t => t.done);
+
+      const listEl = document.getElementById('tasks-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">Bu filtrede kayıt bulunmuyor.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(t => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm flex items-center gap-3 ${t.done ? 'opacity-60' : ''}">
+          <button type="button" data-toggle-task="${t.id}" class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition ${t.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 hover:border-emerald-500'}">
+            ${t.done ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+          </button>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-slate-900 dark:text-white ${t.done ? 'line-through' : ''}">${escapeHtml(t.title)}</p>
+            <div class="mt-1 flex flex-wrap items-center gap-2">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${t.priority === 'Yüksek' ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-200' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">${t.priority === 'Yüksek' ? 'Önemli' : 'Normal'}</span>
+              ${t.date ? `<button type="button" data-jump-date="${t.date}" class="text-[11px] text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i>${formatShortDate(t.date)}${t.time ? ' · ' + escapeHtml(t.time) : ''}</button>` : ''}
+              ${t.note ? `<span class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(t.note)}</span>` : ''}
+            </div>
+          </div>
+          <button type="button" data-edit-plan="${t.id}" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+          <button type="button" data-delete-task="${t.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>`).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderNotes() {
+      document.getElementById('notes-textarea').value = state.notes || '';
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition flex items-center gap-1.5 ' + (active
+          ? 'border-brand-700 text-brand-700 dark:border-blue-400 dark:text-blue-400'
+          : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200');
+      });
+      ['today', 'calendar', 'week', 'tasks', 'notes'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== tab);
+      });
+      renderAll();
+    }
+
+    function renderAll() {
+      updateStats();
+      if (currentTab === 'today') renderToday();
+      else if (currentTab === 'calendar') renderCalendar();
+      else if (currentTab === 'week') renderWeek();
+      else if (currentTab === 'tasks') renderTasks();
+      else if (currentTab === 'notes') renderNotes();
+    }
+
+    // Modal: Plan / Event
+    function openPlanModal(task = null, presetDate = '') {
+      const modal = document.getElementById('modal-plan');
+      const delBtn = document.getElementById('btn-delete-plan');
+      if (task) {
+        document.getElementById('modal-plan-heading').textContent = 'Planı Düzenle';
+        document.getElementById('mp-id').value = task.id;
+        document.getElementById('mp-title').value = task.title;
+        document.getElementById('mp-date').value = task.date || '';
+        document.getElementById('mp-time').value = task.time || '';
+        document.getElementById('mp-priority').value = task.priority === 'Yüksek' ? 'Yüksek' : 'Orta';
+        document.getElementById('mp-note').value = task.note || '';
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('modal-plan-heading').textContent = 'Tarihli Plan Ekle';
+        document.getElementById('mp-id').value = '';
+        document.getElementById('mp-title').value = '';
+        document.getElementById('mp-date').value = presetDate || todayKey;
+        document.getElementById('mp-time').value = '';
+        document.getElementById('mp-priority').value = 'Orta';
+        document.getElementById('mp-note').value = '';
+        delBtn.classList.add('hidden');
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePlanModal() {
+      document.getElementById('modal-plan').classList.add('hidden');
+      document.getElementById('modal-plan').classList.remove('flex');
+    }
+
+    // Modal: Weekly Block
+    function openBlockModal(block = null, presetDay = null) {
+      const modal = document.getElementById('modal-block');
+      const delBtn = document.getElementById('btn-delete-block');
+      if (block) {
+        document.getElementById('modal-block-title').textContent = 'Bloğu Düzenle';
+        document.getElementById('block-id').value = block.id;
+        document.getElementById('block-day').value = block.day;
+        document.getElementById('block-category').value = block.category;
+        document.getElementById('block-time').value = block.time;
+        document.getElementById('block-duration').value = block.duration || 0;
+        document.getElementById('block-tests').value = block.tests || 0;
+        document.getElementById('block-title').value = block.title;
+        document.getElementById('block-detail').value = block.detail || '';
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('modal-block-title').textContent = 'Program Bloğu Ekle';
+        document.getElementById('block-id').value = '';
+        document.getElementById('block-day').value = presetDay || selectedRoutineDay;
+        document.getElementById('block-category').value = 'PoliMi';
+        document.getElementById('block-time').value = '';
+        document.getElementById('block-duration').value = '2';
+        document.getElementById('block-tests').value = '0';
+        document.getElementById('block-title').value = '';
+        document.getElementById('block-detail').value = '';
+        delBtn.classList.add('hidden');
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBlockModal() {
+      document.getElementById('modal-block').classList.add('hidden');
+      document.getElementById('modal-block').classList.remove('flex');
+    }
+
+    function openSyncModal() {
+      document.getElementById('reset-confirm-box').classList.add('hidden');
+      document.getElementById('modal-sync').classList.remove('hidden');
+      document.getElementById('modal-sync').classList.add('flex');
+    }
+
+    function closeSyncModal() {
+      document.getElementById('modal-sync').classList.add('hidden');
+      document.getElementById('modal-sync').classList.remove('flex');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('header-date').textContent = formatTurkishDate();
+      document.getElementById('quick-plan-date').value = todayKey;
+      applyTheme();
+      switchTab('today');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btn-open-quick-plan').addEventListener('click', () => openPlanModal(null, currentTab === 'calendar' ? calSelectedDate : todayKey));
+      document.getElementById('btn-cal-add-for-day').addEventListener('click', () => openPlanModal(null, calSelectedDate));
+      document.getElementById('btn-open-sync').addEventListener('click', openSyncModal);
+      document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      // Calendar navigation
+      document.getElementById('cal-prev').addEventListener('click', () => {
+        calMonth--;
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+        renderCalendar();
+      });
+      document.getElementById('cal-next').addEventListener('click', () => {
+        calMonth++;
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+        renderCalendar();
+      });
+      document.getElementById('cal-today').addEventListener('click', () => {
+        const now = new Date();
+        calYear = now.getFullYear();
+        calMonth = now.getMonth();
+        calSelectedDate = todayKey;
+        renderCalendar();
+      });
+
+      // Modal close buttons
+      document.getElementById('btn-close-plan-modal').addEventListener('click', closePlanModal);
+      document.getElementById('btn-cancel-plan').addEventListener('click', closePlanModal);
+      document.getElementById('btn-close-block-modal').addEventListener('click', closeBlockModal);
+      document.getElementById('btn-cancel-block').addEventListener('click', closeBlockModal);
+      document.getElementById('btn-close-sync-modal').addEventListener('click', closeSyncModal);
+
+      ['modal-plan', 'modal-block', 'modal-sync'].forEach(mid => {
+        document.getElementById(mid).addEventListener('click', e => {
+          if (e.target.id === mid) {
+            e.target.classList.add('hidden');
+            e.target.classList.remove('flex');
+          }
+        });
+      });
+
+      // Quick plan form (Today sidebar)
+      document.getElementById('quick-plan-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const titleEl = document.getElementById('quick-plan-title');
+        const dateVal = document.getElementById('quick-plan-date').value;
+        const timeVal = document.getElementById('quick-plan-time').value;
+        if (!titleEl.value.trim()) return;
+        state.tasks.push({
+          id: 't-' + Date.now(),
+          title: titleEl.value.trim(),
+          date: dateVal,
+          time: timeVal,
+          priority: 'Orta',
+          note: '',
+          done: false
+        });
+        titleEl.value = '';
+        document.getElementById('quick-plan-time').value = '';
+        saveState();
+        renderAll();
+        showToast(`${formatShortDate(dateVal)} tarihine eklendi`);
+      });
+
+      // Calendar selected day inline add
+      document.getElementById('cal-day-add-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const titleEl = document.getElementById('cal-day-event-title');
+        const title = titleEl.value.trim();
+        if (!title) return;
+        state.tasks.push({
+          id: 't-' + Date.now(),
+          title,
+          date: calSelectedDate,
+          time: document.getElementById('cal-day-event-time').value,
+          priority: document.getElementById('cal-day-event-priority').value,
+          note: document.getElementById('cal-day-event-note').value.trim(),
+          done: false
+        });
+        titleEl.value = '';
+        document.getElementById('cal-day-event-time').value = '';
+        document.getElementById('cal-day-event-note').value = '';
+        saveState();
+        renderAll();
+        showToast(`${formatShortDate(calSelectedDate)} tarihine kaydedildi`);
+      });
+
+      // Plan Modal Submit
+      document.getElementById('modal-plan-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('mp-id').value;
+        const payload = {
+          id: id || 't-' + Date.now(),
+          title: document.getElementById('mp-title').value.trim(),
+          date: document.getElementById('mp-date').value,
+          time: document.getElementById('mp-time').value,
+          priority: document.getElementById('mp-priority').value,
+          note: document.getElementById('mp-note').value.trim(),
+          done: id ? (state.tasks.find(t => t.id === id)?.done || false) : false
+        };
+        if (id) {
+          const idx = state.tasks.findIndex(t => t.id === id);
+          if (idx > -1) state.tasks[idx] = payload;
+          showToast('Plan güncellendi');
+        } else {
+          state.tasks.push(payload);
+          showToast(payload.date ? `${formatShortDate(payload.date)} tarihine eklendi` : 'Plan eklendi');
+        }
+        saveState();
+        closePlanModal();
+        renderAll();
+      });
+
+      document.getElementById('btn-delete-plan').addEventListener('click', () => {
+        const id = document.getElementById('mp-id').value;
+        if (!id) return;
+        state.tasks = state.tasks.filter(t => t.id !== id);
+        saveState();
+        closePlanModal();
+        renderAll();
+        showToast('Plan silindi');
+      });
+
+      // Tasks page add
+      document.getElementById('tasks-add-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const titleEl = document.getElementById('task-title-input');
+        const title = titleEl.value.trim();
+        if (!title) return;
+        state.tasks.push({
+          id: 't-' + Date.now(),
+          title,
+          date: document.getElementById('task-date-input').value,
+          time: document.getElementById('task-time-input').value,
+          priority: document.getElementById('task-priority-input').value,
+          note: '',
+          done: false
+        });
+        titleEl.value = '';
+        document.getElementById('task-date-input').value = '';
+        document.getElementById('task-time-input').value = '';
+        saveState();
+        renderAll();
+        showToast('Eklendi');
+      });
+
+      // Task filters
+      document.querySelectorAll('.task-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          taskFilter = btn.dataset.taskFilter;
+          renderTasks();
+        });
+      });
+
+      // Block modal save / delete
+      document.getElementById('block-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('block-id').value;
+        const payload = {
+          id: id || 'v2-' + Date.now(),
+          day: document.getElementById('block-day').value,
+          category: document.getElementById('block-category').value,
+          time: document.getElementById('block-time').value.trim(),
+          duration: parseFloat(document.getElementById('block-duration').value) || 0,
+          tests: parseInt(document.getElementById('block-tests').value, 10) || 0,
+          title: document.getElementById('block-title').value.trim(),
+          detail: document.getElementById('block-detail').value.trim()
+        };
+        if (id) {
+          const idx = state.schedule.findIndex(b => b.id === id);
+          if (idx > -1) state.schedule[idx] = payload;
+          showToast('Blok güncellendi');
+        } else {
+          state.schedule.push(payload);
+          showToast('Yeni blok eklendi');
+        }
+        saveState();
+        closeBlockModal();
+        renderAll();
+      });
+
+      document.getElementById('btn-delete-block').addEventListener('click', () => {
+        const id = document.getElementById('block-id').value;
+        if (!id) return;
+        state.schedule = state.schedule.filter(b => b.id !== id);
+        saveState();
+        closeBlockModal();
+        renderAll();
+        showToast('Blok silindi');
+      });
+
+      // Notes auto-save
+      document.getElementById('notes-textarea').addEventListener('input', e => {
+        state.notes = e.target.value;
+        const status = document.getElementById('note-save-status');
+        status.textContent = 'Kaydediliyor...';
+        clearTimeout(noteSaveTimer);
+        noteSaveTimer = setTimeout(() => {
+          saveState();
+          status.textContent = 'Kaydedildi';
+        }, 350);
+      });
+
+      // Export / Import JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ajanda-yedek-${todayKey}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Yedek dosyası indirildi');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!Array.isArray(parsed.schedule) || !Array.isArray(parsed.tasks)) throw new Error('bad');
+            state = {
+              schedule: parsed.schedule,
+              tasks: parsed.tasks,
+              completedByDate: parsed.completedByDate || {},
+              notes: typeof parsed.notes === 'string' ? parsed.notes : '',
+              theme: parsed.theme === 'dark' ? 'dark' : state.theme
+            };
+            saveState();
+            applyTheme();
+            renderAll();
+            closeSyncModal();
+            showToast('Yedek yüklendi');
+          } catch (err) {
+            showToast('Geçersiz yedek dosyası');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Reset
+      document.getElementById('btn-request-reset').addEventListener('click', () => document.getElementById('reset-confirm-box').classList.remove('hidden'));
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => document.getElementById('reset-confirm-box').classList.add('hidden'));
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        state = {
+          schedule: DEFAULT_SCHEDULE.map(b => ({ ...b })),
+          tasks: DEFAULT_TASKS.map(t => ({ ...t })),
+          completedByDate: {},
+          notes: '',
+          theme: state.theme
+        };
+        saveState();
+        document.getElementById('reset-confirm-box').classList.add('hidden');
+        closeSyncModal();
+        renderAll();
+        showToast('Varsayılan programa sıfırlandı');
+      });
+
+      // Click delegation
+      document.body.addEventListener('click', e => {
+        const goTab = e.target.closest('[data-go-tab]');
+        if (goTab) { switchTab(goTab.dataset.goTab); return; }
+
+        const dayBtn = e.target.closest('[data-select-day]');
+        if (dayBtn) { selectedRoutineDay = dayBtn.dataset.selectDay; renderAll(); return; }
+
+        const calDayBtn = e.target.closest('[data-cal-day]');
+        if (calDayBtn) { calSelectedDate = calDayBtn.dataset.calDay; renderCalendar(); return; }
+
+        const jumpDateBtn = e.target.closest('[data-jump-date]');
+        if (jumpDateBtn) {
+          const key = jumpDateBtn.dataset.jumpDate;
+          const d = parseDateKey(key);
+          calYear = d.getFullYear();
+          calMonth = d.getMonth();
+          calSelectedDate = key;
+          switchTab('calendar');
+          return;
+        }
+
+        const weekCatBtn = e.target.closest('[data-week-cat]');
+        if (weekCatBtn) { weekCategoryFilter = weekCatBtn.dataset.weekCat; renderWeek(); return; }
+
+        const editBlk = e.target.closest('[data-edit-block]');
+        if (editBlk) {
+          const b = state.schedule.find(x => x.id === editBlk.dataset.editBlock);
+          if (b) openBlockModal(b);
+          return;
+        }
+
+        const quickAddDay = e.target.closest('[data-quick-add-day]');
+        if (quickAddDay) { openBlockModal(null, quickAddDay.dataset.quickAddDay); return; }
+
+        const editPlan = e.target.closest('[data-edit-plan]');
+        if (editPlan) {
+          const t = state.tasks.find(x => x.id === editPlan.dataset.editPlan);
+          if (t) openPlanModal(t);
+          return;
+        }
+
+        const toggleTask = e.target.closest('[data-toggle-task]');
+        if (toggleTask) {
+          const t = state.tasks.find(x => x.id === toggleTask.dataset.toggleTask);
+          if (t) { t.done = !t.done; saveState(); renderAll(); }
+          return;
+        }
+
+        const delTask = e.target.closest('[data-delete-task]');
+        if (delTask) {
+          state.tasks = state.tasks.filter(x => x.id !== delTask.dataset.deleteTask);
+          saveState();
+          renderAll();
+          showToast('Silindi');
+          return;
+        }
+      });
+
+      document.body.addEventListener('change', e => {
+        if (e.target.classList.contains('toggle-block-chk')) {
+          const map = getDayCompletionMap(todayKey, selectedRoutineDay);
+          map[e.target.dataset.blockId] = e.target.checked;
+          saveState();
+          updateStats();
+          renderToday();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
